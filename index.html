@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Myopia Risk Calculator</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; line-height: 1.6; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 10px; margin-bottom: 25px; font-weight: 600; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: bold; margin-bottom: 8px; color: #34495e; }
+        input[type="number"], select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 16px; transition: border 0.3s; background-color: #fff; -webkit-appearance: none; -moz-appearance: none; appearance: none;}
+        input[type="number"]:focus, select:focus { border-color: #3498db; outline: none; box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15); }
+        .select-wrapper { position: relative; }
+        .select-wrapper::after { content: '\25BC'; position: absolute; top: 50%; right: 15px; transform: translateY(-50%); pointer-events: none; color: #7f8c8d; font-size: 12px; }
+        button { display: block; width: 100%; background: #3498db; color: #fff; border: none; padding: 15px; font-size: 18px; border-radius: 6px; cursor: pointer; margin-top: 25px; transition: background 0.3s, transform 0.1s; font-weight: bold; }
+        button:hover { background: #2980b9; }
+        button:active { transform: translateY(1px); }
+        .result-box { margin-top: 30px; padding: 25px; background: #f0f9ff; border-radius: 6px; border: 1px solid #b3e5fc; border-left: 6px solid #3498db; display: none; text-align: center; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); }
+        .unit-label { font-size: 12px; font-weight: normal; color: #7f8c8d; margin-left: 5px; }
+        @media (max-width: 600px) { .container { padding: 20px; } h2 { font-size: 20px; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Predicting Myopia Risk within 2 Years</h2>
+    
+    <div class="form-group">
+        <label for="ser">Baseline SER <span class="unit-label">(Diopters, e.g., 0.75)</span></label>
+        <input type="number" id="ser" step="0.01" placeholder="Enter SER value, e.g., -0.5">
+    </div>
+
+    <div class="form-group">
+        <label for="gender">Gender</label>
+        <div class="select-wrapper">
+            <select id="gender">
+                <option value="0">Male</option>
+                <option value="1">Female</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="parental">Parental Myopia</label>
+        <div class="select-wrapper">
+            <select id="parental">
+                <option value="0">None</option>
+                <option value="1">Either or both</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="outdoor">Daily Outdoor Time</label>
+        <div class="select-wrapper">
+            <select id="outdoor">
+                <option value="1">≥ 1.5 hours</option>
+                <option value="0">< 1.5 hours</option>
+            </select>
+        </div>
+    </div>
+
+    <button onclick="calculateRisk()">Calculate Risk Probability</button>
+
+    <div id="resultBox" class="result-box">
+        <div style="font-size: 16px; color: #2c3e50; margin-bottom: 10px; font-weight: 500;">Predicted Probability of Incident Myopia within 2 years:</div>
+        <div id="resultText" style="font-size: 36px; font-weight: bold; color: #e74c3c; text-shadow: 1px 1px 1px rgba(0,0,0,0.1);"></div>
+    </div>
+</div>
+
+<script>
+    function calculateRisk() {
+        const ser = parseFloat(document.getElementById('ser').value);
+        const gender = parseFloat(document.getElementById('gender').value);
+        const parental = parseFloat(document.getElementById('parental').value);
+        const outdoor = parseFloat(document.getElementById('outdoor').value);
+
+        if (isNaN(ser)) {
+            alert("Please enter a valid Baseline SER value.");
+            return;
+        }
+
+        const intercept = 1.0257;
+        const b_ser = -4.3720;
+        const b_gender = 0.5737;
+        const b_parental = 0.2874;
+        const b_outdoor = -0.6526; 
+
+        const logit = intercept + (b_ser * ser) + (b_gender * gender) + (b_parental * parental) + (b_outdoor * outdoor);
+        const probability = Math.exp(logit) / (1 + Math.exp(logit));
+        const probPercent = (probability * 100).toFixed(2);
+
+        const resultDiv = document.getElementById('resultBox');
+        const resultSpan = document.getElementById('resultText');
+        
+        resultSpan.innerText = probPercent + "%";
+        resultDiv.style.display = "block";
+        
+        resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+</script>
+
+</body>
+</html>
