@@ -28,8 +28,19 @@
     <h2>Predicting Myopia Risk within 2 Years</h2>
     
     <div class="form-group">
-        <label for="ser">Baseline SER <span class="unit-label">(Diopters, e.g., 0.75)</span></label>
-        <input type="number" id="ser" step="0.01" placeholder="Enter SER value, e.g., -0.5">
+        <label for="age">Age <span class="unit-label">(Years, e.g., 8)</span></label>
+        <input type="number" id="age" step="0.1" placeholder="Enter age in years">
+    </div>
+    
+    <div class="form-group">
+        <label for="ser">Baseline SER <span class="unit-label">(Diopters)</span></label>
+        <div class="select-wrapper">
+            <select id="ser">
+                <option value="0">> 0.50 D (Reference)</option>
+                <option value="1">0.00 to 0.50 D</option>
+                <option value="2">≤ 0.00 D</option>
+            </select>
+        </div>
     </div>
 
     <div class="form-group">
@@ -72,26 +83,45 @@
 
 <script>
     function calculateRisk() {
-        const ser = parseFloat(document.getElementById('ser').value);
+        // Fetch values
+        const age = parseFloat(document.getElementById('age').value);
+        const serChoice = parseInt(document.getElementById('ser').value);
         const gender = parseFloat(document.getElementById('gender').value);
         const parental = parseFloat(document.getElementById('parental').value);
         const outdoor = parseFloat(document.getElementById('outdoor').value);
 
-        if (isNaN(ser)) {
-            alert("Please enter a valid Baseline SER value.");
+        // Validation for Age
+        if (isNaN(age) || age <= 0) {
+            alert("Please enter a valid Age.");
             return;
         }
 
-        const intercept = 1.0257;
-        const b_ser = -4.3720;
-        const b_gender = 0.5737;
-        const b_parental = 0.2874;
-        const b_outdoor = -0.6526; 
+        // Handle Categorical SER logic
+        let ser_cat2 = 0;
+        let ser_cat3 = 0;
+        if (serChoice === 1) {
+            ser_cat2 = 1; // 0 to 0.5D
+        } else if (serChoice === 2) {
+            ser_cat3 = 1; // <= 0D
+        }
 
-        const logit = intercept + (b_ser * ser) + (b_gender * gender) + (b_parental * parental) + (b_outdoor * outdoor);
+        // Updated Model Coefficients
+        const intercept = -4.233;
+        const b_age = 0.130;
+        const b_gender = 0.532;
+        const b_ser2 = 2.502;
+        const b_ser3 = 4.377;
+        const b_parental = 0.375;
+        const b_outdoor = -0.590; 
+
+        // Logit Calculation
+        const logit = intercept + (b_age * age) + (b_gender * gender) + (b_ser2 * ser_cat2) + (b_ser3 * ser_cat3) + (b_parental * parental) + (b_outdoor * outdoor);
+        
+        // Probability Calculation
         const probability = Math.exp(logit) / (1 + Math.exp(logit));
         const probPercent = (probability * 100).toFixed(2);
 
+        // Display Results
         const resultDiv = document.getElementById('resultBox');
         const resultSpan = document.getElementById('resultText');
         
